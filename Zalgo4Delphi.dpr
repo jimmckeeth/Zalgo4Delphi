@@ -3,12 +3,13 @@
 uses
   System.StartUpCopy,
   FMX.Forms,
-  ZalgoMain in 'ZalgoMain.pas' {Form16};
+  ZalgoMain in 'ZalgoMain.pas' {frmZalgo},
+  Zalgo in 'Zalgo.pas';
 
 {$R *.res}
 
 begin
   Application.Initialize;
-  Application.CreateForm(TForm16, Form16);
+  Application.CreateForm(TfrmZalgo, frmZalgo);
   Application.Run;
 end.
