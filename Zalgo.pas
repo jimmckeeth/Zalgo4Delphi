@@ -36,8 +36,50 @@ const
   #$035f, #$0360, #$0362,  #$0338,
   #$0337, #$0361, #$0489 ];
 
+
+/// <summary>
+///   Converts text to Zalgo text, adding the same number of random combining
+///   marks above, within and below each character.
+/// </summary>
+/// <param name="InputText">The plain text to convert.</param>
+/// <param name="Intensity">
+///   Number of marks to add per character in each zone. 0 or less adds none.
+/// </param>
+/// <returns>The input text with combining marks added.</returns>
 function ZalgoText(const InputText: string; Intensity: Integer): string; overload;
+
+/// <summary>
+///   Converts text to Zalgo text, with a separate number of random combining
+///   marks for each zone. Every mark in the zone is available.
+/// </summary>
+/// <param name="InputText">The plain text to convert.</param>
+/// <param name="IntensityAbove">Marks to add above each character. 0 or less turns the zone off.</param>
+/// <param name="IntensityWithin">Marks to add through each character. 0 or less turns the zone off.</param>
+/// <param name="IntensityBelow">Marks to add below each character. 0 or less turns the zone off.</param>
+/// <returns>The input text with combining marks added.</returns>
 function ZalgoText(const InputText: string; IntensityAbove, IntensityWithin, IntensityBelow: Integer): string; overload;
+
+/// <summary>
+///   Converts text to Zalgo text, choosing marks for each zone only from the
+///   given set and adding a separate number of marks per zone.
+/// </summary>
+/// <remarks>
+///   A zone is turned off when its set is empty or its intensity is 0 or less.
+///   The random choice is seeded per character and zone, so changing one zone
+///   does not change the marks chosen for the others.
+/// </remarks>
+/// <param name="InputText">The plain text to convert.</param>
+/// <param name="CharsAbove">Combining marks allowed above each character.</param>
+/// <param name="IntensityAbove">Marks to add above each character.</param>
+/// <param name="CharsWithin">Combining marks allowed through each character.</param>
+/// <param name="IntensityWithin">Marks to add through each character.</param>
+/// <param name="CharsBelow">Combining marks allowed below each character.</param>
+/// <param name="IntensityBelow">Marks to add below each character.</param>
+/// <returns>The input text with combining marks added.</returns>
+function ZalgoText(const InputText: string;
+  const CharsAbove: TArray<Char>; IntensityAbove: Integer;
+  const CharsWithin: TArray<Char>; IntensityWithin: Integer;
+  const CharsBelow: TArray<Char>; IntensityBelow: Integer): string; overload;
 
 
 implementation
@@ -53,30 +95,43 @@ end;
 
 function ZalgoText(const InputText: string; IntensityAbove, IntensityWithin, IntensityBelow: Integer): string;
 begin
+  Result := ZalgoText(InputText,
+    ZalgoCombiningAbove, IntensityAbove,
+    ZalgoCombiningWithin, IntensityWithin,
+    ZalgoCombiningBelow, IntensityBelow);
+end;
+
+function ZalgoText(const InputText: string;
+  const CharsAbove: TArray<Char>; IntensityAbove: Integer;
+  const CharsWithin: TArray<Char>; IntensityWithin: Integer;
+  const CharsBelow: TArray<Char>; IntensityBelow: Integer): string;
+
+  // Seed per character and zone so changing one zone's intensity
+  // doesn't reshuffle the marks chosen for the other zones.
+  function Marks(const Chars: array of Char; Count, CharIndex, Zone: Integer): string;
+  begin
+    Result := '';
+    if (Count <= 0) or (Length(Chars) = 0) then
+      Exit;
+    RandSeed := FSeed + CharIndex * 3 + Zone;
+    for var j := 1 to Count do
+      Result := Result + Chars[Random(Length(Chars))];
+  end;
+
+begin
   Result := InputText + ' ';
-  RandSeed := FSeed;
   var Offset := 0;
 
   for var i := 1 to Length(Result) do
   begin
-    var CharsToAdd := '';
-    if gtAbove in GlitchType then
-      for var j := 1 to (Intensity) do
-        CharsToAdd := CharsToAdd + ZalgoCombiningAbove[Random(Length(CombiningAbove))];
-
-    if gtBelow in GlitchType then
-      for var j := 1 to (Intensity) do
-        CharsToAdd := CharsToAdd + ZalgoCombiningBelow[Random(Length(CombiningBelow))];
-
-    if gtWithin in GlitchType then
-      for var j := 1 to Intensity do
-        CharsToAdd := CharsToAdd + ZalgoCombiningWithin[Random(Length(CombiningWithin))];
+    var CharsToAdd :=
+      Marks(CharsAbove, IntensityAbove, i, 0) +
+      Marks(CharsBelow, IntensityBelow, i, 1) +
+      Marks(CharsWithin, IntensityWithin, i, 2);
 
     Insert(CharsToAdd, Result, i + Offset);
     Inc(Offset, Length(CharsToAdd));  // Adjust offset for each insertion
   end;
 end;
-
-
 
 end.

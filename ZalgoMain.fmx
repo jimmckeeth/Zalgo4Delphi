@@ -27,7 +27,7 @@ object frmZalgo: TfrmZalgo
       Size.Width = 313.000000000000000000
       Size.Height = 34.000000000000000000
       Size.PlatformDefault = False
-      OnChangeTracking = tbAmountChange
+      OnChangeTracking = tbZoneChange
     end
     object tbAmount: TTrackBar
       Align = Top
@@ -76,11 +76,11 @@ object frmZalgo: TfrmZalgo
         Size.PlatformDefault = False
         TextSettings.HorzAlign = Center
         Text = 'Click to copy'
-        TabOrder = 52
+        TabOrder = 50
       end
     end
   end
-  object ListBox1: TListBox
+  object lbAbove: TListBox
     Anchors = [akLeft, akTop, akBottom]
     Position.X = 8.000000000000000000
     Position.Y = 24.000000000000000000
@@ -93,12 +93,13 @@ object frmZalgo: TfrmZalgo
     DefaultItemStyles.GroupHeaderStyle = ''
     DefaultItemStyles.GroupFooterStyle = ''
     ShowCheckboxes = True
+    OnChangeCheck = lbZoneChangeCheck
     Viewport.Width = 66.000000000000000000
     Viewport.Height = 322.000000000000000000
   end
-  object ListBox3: TListBox
+  object lbBelow: TListBox
     Anchors = [akLeft, akTop, akBottom]
-    Position.X = 187.000000000000000000
+    Position.X = 188.000000000000000000
     Position.Y = 24.000000000000000000
     Size.Width = 70.000000000000000000
     Size.Height = 326.000000000000000000
@@ -109,6 +110,7 @@ object frmZalgo: TfrmZalgo
     DefaultItemStyles.GroupHeaderStyle = ''
     DefaultItemStyles.GroupFooterStyle = ''
     ShowCheckboxes = True
+    OnChangeCheck = lbZoneChangeCheck
     Viewport.Width = 66.000000000000000000
     Viewport.Height = 322.000000000000000000
   end
@@ -121,7 +123,7 @@ object frmZalgo: TfrmZalgo
     Size.PlatformDefault = False
     TabOrder = 5
     Text = 'Above'
-    OnChange = tbAmountChange
+    OnChange = tbZoneChange
   end
   object ckBelow: TCheckBox
     IsChecked = True
@@ -132,7 +134,7 @@ object frmZalgo: TfrmZalgo
     Size.PlatformDefault = False
     TabOrder = 4
     Text = 'Below'
-    OnChange = tbAmountChange
+    OnChange = tbZoneChange
   end
   object ckWithin: TCheckBox
     IsChecked = True
@@ -143,9 +145,9 @@ object frmZalgo: TfrmZalgo
     Size.PlatformDefault = False
     TabOrder = 3
     Text = 'Within'
-    OnChange = tbAmountChange
+    OnChange = tbZoneChange
   end
-  object ListBox2: TListBox
+  object lbWithin: TListBox
     Anchors = [akLeft, akTop, akBottom]
     Position.X = 97.000000000000000000
     Position.Y = 24.000000000000000000
@@ -158,6 +160,7 @@ object frmZalgo: TfrmZalgo
     DefaultItemStyles.GroupHeaderStyle = ''
     DefaultItemStyles.GroupFooterStyle = ''
     ShowCheckboxes = True
+    OnChangeCheck = lbZoneChangeCheck
     Viewport.Width = 66.000000000000000000
     Viewport.Height = 322.000000000000000000
   end
@@ -172,6 +175,7 @@ object frmZalgo: TfrmZalgo
     Size.PlatformDefault = False
     TabOrder = 9
     Value = 8.000000000000000000
+    OnChange = tbZoneChange
   end
   object tbWithin: TTrackBar
     CanParentFocus = True
@@ -184,6 +188,7 @@ object frmZalgo: TfrmZalgo
     Size.PlatformDefault = False
     TabOrder = 8
     Value = 8.000000000000000000
+    OnChange = tbZoneChange
   end
   object tbAbove: TTrackBar
     CanParentFocus = True
@@ -196,5 +201,6 @@ object frmZalgo: TfrmZalgo
     Size.PlatformDefault = False
     TabOrder = 7
     Value = 8.000000000000000000
+    OnChange = tbZoneChange
   end
 end

@@ -13,19 +13,19 @@ uses
   System.SysUtils, System.Types, System.UITypes, System.Classes, System.Variants,
   FMX.Types, FMX.Controls, FMX.Forms, FMX.Graphics, FMX.Dialogs,
   FMX.StdCtrls, FMX.Edit, FMX.Controls.Presentation, System.Rtti,
-  FMX.Platform, FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Layouts, FMX.ListBox;
+  FMX.Platform, FMX.Grid.Style, FMX.ScrollBox, FMX.Grid, FMX.Layouts, FMX.ListBox, Zalgo;
 
 type
   TfrmZalgo = class(TForm)
     edtPlain: TEdit;
-    ListBox1: TListBox;
-    ListBox3: TListBox;
+    lbAbove: TListBox;
+    lbBelow: TListBox;
     tbAmount: TTrackBar;
     ckAbove: TCheckBox;
     ckBelow: TCheckBox;
     ckWithin: TCheckBox;
     Layout1: TLayout;
-    ListBox2: TListBox;
+    lbWithin: TListBox;
     Label2: TLabel;
     lblZalgo: TLabel;
     Label1: TLabel;
@@ -35,8 +35,10 @@ type
     procedure FormCreate(Sender: TObject);
     procedure tbAmountChange(Sender: TObject);
     procedure lblZalgoClick(Sender: TObject);
+    procedure tbZoneChange(Sender: TObject);
+    procedure lbZoneChangeCheck(Sender: TObject);
   private
-    { Private declarations }
+    procedure UpdateZalgo;
   public
     { Public declarations }
   end;
@@ -52,34 +54,34 @@ procedure TfrmZalgo.FormCreate(Sender: TObject);
 begin
   for var i := 1 to Length(ZalgoCombiningAbove) do
   begin
-    var idx := ListBox1.Items.Add('◌'+CombiningAbove[Pred(i)]);
-    ListBox1.ListItems[idx].StyledSettings := [];
-    ListBox1.ListItems[idx].Font.Size := 20;
-    ListBox1.ListItems[idx].IsChecked := True;
+    var idx := lbAbove.Items.Add('◌'+ZalgoCombiningAbove[Pred(i)]);
+    lbAbove.ListItems[idx].StyledSettings := [];
+    lbAbove.ListItems[idx].Font.Size := 20;
+    lbAbove.ListItems[idx].IsChecked := True;
   end;
 
   for var i := 1 to Length(ZalgoCombiningWithin) do
   begin
-    var idx := ListBox2.Items.Add('◌'+CombiningWithin[Pred(i)]);
-    ListBox2.ListItems[idx].StyledSettings := [];
-    ListBox2.ListItems[idx].Font.Size := 20;
-    ListBox2.ListItems[idx].IsChecked := True;
+    var idx := lbWithin.Items.Add('◌'+ZalgoCombiningWithin[Pred(i)]);
+    lbWithin.ListItems[idx].StyledSettings := [];
+    lbWithin.ListItems[idx].Font.Size := 20;
+    lbWithin.ListItems[idx].IsChecked := True;
   end;
 
-  ListBox3.ItemHeight := 30;
+  lbBelow.ItemHeight := 30;
   for var i := 1 to Length(ZalgoCombiningBelow) do
   begin
-    var idx := ListBox3.Items.Add('◌'+CombiningBelow[Pred(i)]);
-    ListBox3.ListItems[idx].StyledSettings := [];
-    ListBox3.ListItems[idx].Font.Size := 20;
-    ListBox3.ListItems[idx].IsChecked := True;
+    var idx := lbBelow.Items.Add('◌'+ZalgoCombiningBelow[Pred(i)]);
+    lbBelow.ListItems[idx].StyledSettings := [];
+    lbBelow.ListItems[idx].Font.Size := 20;
+    lbBelow.ListItems[idx].IsChecked := True;
   end;
 
-  ListBox1.ItemIndex := 0;
-  ListBox2.ItemIndex := 0;
-  ListBox3.ItemIndex := 0;
+  lbAbove.ItemIndex := 0;
+  lbWithin.ItemIndex := 0;
+  lbBelow.ItemIndex := 0;
 
-  lblZalgo.Text := ZalgoText(edtPlain.Text, Trunc(tbAmount.Value));
+  UpdateZalgo;
 end;
 
 procedure CopyToClipboard(const Text: string);
@@ -98,19 +100,56 @@ end;
 
 procedure TfrmZalgo.tbAmountChange(Sender: TObject);
 begin
-  var levels: TGlitchType := [];
-  if ckAbove.IsChecked then
-    levels := [gtAbove];
-  if ckBelow.IsChecked then
-    levels := levels + [gtBelow];
-  if ckWithin.IsChecked then
-    levels := levels + [gtWithin];
-
-  tbWithin.Value := tbAmount.Value;
+  // Master slider: set all three zones to the same intensity
   tbAbove.Value := tbAmount.Value;
+  tbWithin.Value := tbAmount.Value;
   tbBelow.Value := tbAmount.Value;
+  UpdateZalgo;
+end;
 
-  lblZalgo.Text := ZalgoText(edtPlain.Text, Trunc(tbAmount.Value), levels);
+procedure TfrmZalgo.tbZoneChange(Sender: TObject);
+begin
+  // Individual zone slider, checkbox, or text changed
+  UpdateZalgo;
+end;
+
+procedure TfrmZalgo.lbZoneChangeCheck(Sender: TObject);
+begin
+  // An individual mark was checked or unchecked
+  UpdateZalgo;
+end;
+
+procedure TfrmZalgo.UpdateZalgo;
+
+  // Returns the checked marks for a zone and its intensity. The zone is
+  // off (intensity 0) when its checkbox is unchecked or no marks are checked.
+  function Zone(Check: TCheckBox; List: TListBox; Track: TTrackBar;
+    const AllChars: array of Char; out Chars: TArray<Char>): Integer;
+  begin
+    Chars := nil;
+    if Check.IsChecked then
+      for var i := 0 to Pred(List.Count) do
+        if List.ListItems[i].IsChecked and (i < Length(AllChars)) then
+          Chars := Chars + [AllChars[i]];
+
+    List.Enabled := Check.IsChecked;
+    Track.Enabled := Length(Chars) > 0;
+    if Track.Enabled then
+      Result := Trunc(Track.Value)
+    else
+      Result := 0;
+  end;
+
+begin
+  var Above, Within, Below: TArray<Char>;
+  var IntensityAbove := Zone(ckAbove, lbAbove, tbAbove, ZalgoCombiningAbove, Above);
+  var IntensityWithin := Zone(ckWithin, lbWithin, tbWithin, ZalgoCombiningWithin, Within);
+  var IntensityBelow := Zone(ckBelow, lbBelow, tbBelow, ZalgoCombiningBelow, Below);
+
+  lblZalgo.Text := ZalgoText(edtPlain.Text,
+    Above, IntensityAbove,
+    Within, IntensityWithin,
+    Below, IntensityBelow);
 end;
 
 end.
