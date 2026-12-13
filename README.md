@@ -1,7 +1,8 @@
 # Zalgo4Delphi
- Fun sample application to create and render Zalgo text with Delphi.
+ 
+ <img width="606" height="390" alt="Zalgo4Delphi" src="https://github.com/user-attachments/assets/8707c089-2b00-42ef-9c8b-4e8af13650a2" />
 
-![Zalgo4Delphi](C:\Users\jim\git\Zalgo4Delphi\Zalgo4Delphi.webp)
+Fun sample application to create and render Z̴̡̝̱̖͖̩̑͒̓̄͋̅̂̚͝a̶̧̟̞̞̽̈́̑́l̸̖͉̣̞̤͊̽͆̿̌͒͝g̴͕͎͙͎̦̣̣̯͋̅͑̚͝ö̸̞̬̗̩̗́̈̾̓͑̂͌̂͜ text with Delphi.
 
 ```pascal
 const
